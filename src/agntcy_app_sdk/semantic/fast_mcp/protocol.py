@@ -202,6 +202,24 @@ class FastMCPProtocol:
             **kwargs,
         )
 
+    def _bridge_host(self) -> str:
+        """
+        Host header for requests injected into the ASGI app by the transport bridge.
+
+        These requests never touch a socket, but mcp's DNS-rebinding protection
+        still validates the Host header and rejects requests without one. Use a
+        host the server already accepts: the first allowed host when protection
+        is enabled, otherwise the server's configured host and port.
+        """
+        if self._server is None:
+            return "localhost"
+        settings = self._server.settings
+        security = getattr(settings, "transport_security", None)
+        if security is not None and security.enable_dns_rebinding_protection:
+            for allowed in security.allowed_hosts:
+                return str(allowed).replace(":*", f":{settings.port}")
+        return f"{settings.host}:{settings.port}"
+
     async def handle_message(self, message: Message, timeout: int = 15) -> Message:
         """
         Handle an incoming message and return a response.
@@ -219,6 +237,7 @@ class FastMCPProtocol:
 
             # Build headers list
             headers = [
+                (b"host", self._bridge_host().encode("utf-8")),
                 (b"accept", b"application/json, text/event-stream"),
                 (b"content-type", b"application/json"),
                 (
