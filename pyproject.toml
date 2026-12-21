@@ -29,14 +29,14 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "pytest==7.4.4",
-    "pytest-asyncio==0.23.8",
-    "pytest-cov==4.1.0",
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.0.0",
+    "pytest-cov>=6.0.0",
     "typing-extensions==4.15.0",
     "tiktoken==0.8.0",
-    "openai==1.109.1",
-    "langchain-anthropic==0.3.21",
-    "langchain-openai==0.3.34",
+    "openai>=2.26.0",
+    "langchain-anthropic>=1.4.6",
+    "langchain-openai>=1.1.14",
     "mypy==1.19.1",
     "types-protobuf==6.32.1.20260221",
     "ruff==0.15.2",
